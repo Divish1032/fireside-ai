@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+.env.*
+*.db
+*.log
+.secrets.json
+frontend/node_modules/
+frontend/dist/
+frontend/tsconfig.tsbuildinfo
+macos/Fireside.app/
+macos/icon_1024.png
+macos/.icon_tmp/
+macos/AppIcon.iconset/

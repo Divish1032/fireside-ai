@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+/* Colorful Light & Dark theme variables — toggled via .dark on <html> */
+:root {
+  --bg-app: #faf6f1;
+  --bg-sidebar: #f2ebe1;
+  --bg-surface: #ffffff;
+  --bg-surface-2: #f7f1e8;
+  --bg-glass: rgba(255, 255, 255, 0.82);
+  --border: #e5d9c9;
+  --text: #221c17;
+  --text-muted: #6e6257;
+  --accent: #e85d3f;
+  --accent-2: #0d9488;
+  --accent-3: #7c3aed;
+  --accent-glow: rgba(232, 93, 63, 0.22);
+  --hero-gradient: linear-gradient(135deg, #fff1e6 0%, #f3e8ff 50%, #e0f2fe 100%);
+  --pill-bg: #efe5d8;
+}
+
+.dark {
+  --bg-app: #121116;
+  --bg-sidebar: #18161f;
+  --bg-surface: #1e1b27;
+  --bg-surface-2: #272334;
+  --bg-glass: rgba(30, 27, 39, 0.84);
+  --border: #322d42;
+  --text: #f5f0ea;
+  --text-muted: #a69cb8;
+  --accent: #ff7a59;
+  --accent-2: #2dd4bf;
+  --accent-3: #a78bfa;
+  --accent-glow: rgba(255, 122, 89, 0.28);
+  --hero-gradient: linear-gradient(135deg, #2a1820 0%, #1d1833 52%, #13252c 100%);
+  --pill-bg: #2a2538;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: var(--bg-app);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+}
+
+/* Smooth custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.96);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.18);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.18);
+    opacity: 0;
+  }
+}
+
+.speaking-ring::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 2.5px solid var(--ring-color, var(--accent));
+  animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-popover {
+  animation: popover-in 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.prose-fireside p {
+  margin: 0.45rem 0;
+}
+.prose-fireside ul,
+.prose-fireside ol {
+  margin: 0.4rem 0 0.6rem 1.25rem;
+  list-style: disc;
+}
+.prose-fireside h1,
+.prose-fireside h2,
+.prose-fireside h3 {
+  font-weight: 700;
+  margin-top: 0.85rem;
+  margin-bottom: 0.3rem;
+}
+.prose-fireside strong {
+  color: var(--accent);
+}

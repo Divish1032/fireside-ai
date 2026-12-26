@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend Check (Python 3.12)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt httpx
+
+      - name: Syntax check all Python files
+        run: python -m py_compile backend/*.py backend/stt/*.py backend/tts/*.py scripts/*.py
+
+      - name: Smoke test FastAPI app (fresh isolated data dir)
+        env:
+          FIRESIDE_DATA_DIR: /tmp/fireside-ci-test
+        run: |
+          python -c '
+          import sys
+          sys.path.insert(0, "backend")
+          import secrets_store
+          secrets_store._try_keyring = lambda: None
+          import adaptive_lens as al
+          al._ensure_embedder = lambda: None
+          from fastapi.testclient import TestClient
+          from main import app
+
+          with TestClient(app) as client:
+              h = client.get("/api/health").json()
+              assert h["ok"] is True and h["has_api_key"] is False
+              s = client.get("/api/settings").json()
+              assert s["about_me"] == "" and len(s["profiles"]) >= 1
+              assert len(client.get("/api/personas").json().get("personas", [])) >= 6
+              bad = client.options("/api/health", headers={"Origin": "https://evil.example.com", "Access-Control-Request-Method": "GET"})
+              assert "access-control-allow-origin" not in bad.headers
+              good = client.options("/api/health", headers={"Origin": "http://127.0.0.1:8765", "Access-Control-Request-Method": "GET"})
+              assert good.headers.get("access-control-allow-origin") == "http://127.0.0.1:8765"
+              room = client.post("/api/rooms", json={"topic": "", "mode": "chat", "spice": "chill", "language": "English", "persona_ids": ["sam"]}).json()["room"]
+              assert room["title"] == "Chat with Sam"
+          print("CI_BACKEND_SMOKE_OK")
+          '
+
+  frontend:
+    name: Frontend Type-Check & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: TypeScript check & Vite build
+        run: pnpm build
